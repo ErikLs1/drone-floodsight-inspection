@@ -54,3 +54,7 @@ ACCELEROMETER_NOISE = 0.2  # m/s²
 TILT_GAIN = 0.0005  # per accelerometer reading, gentle because the accelerometer is fooled when the drone speeds up
 YAW_GAIN = 0.05  # per magnetometer reading
 ACCELERATION_UNCERTAINTY = 1.0  # m/s², how wrong the calculated acceleration can be
+
+# The world
+WORLD_SIZE = 150.0  # m, length of each side
+CELL = 0.05  # m, size of the small squares the world is made of
