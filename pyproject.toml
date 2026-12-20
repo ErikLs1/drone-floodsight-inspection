@@ -1,0 +1,25 @@
+[project]
+name = "floodsight"
+version = "0.1.0"
+description = "A simulated drone that surveys a flood, built step by step to learn how drones work"
+readme = "README.md"
+authors = [
+    { name = "eriklihhats", email = "eriklihhats@gmail.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "numpy>=2.5.5",
+    "plotly>=7.2.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "ruff>=0.17.7",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]  # so that tests can import drone and simulation
+
+[tool.ruff]
+line-length = 120
