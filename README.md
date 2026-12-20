@@ -10,3 +10,6 @@ they see into a flood map that helps people decide where to go first.
 
 [1] B. Douglas, *Drone Simulation and Control*. MathWorks, 2018. Accessed: Dec. 20, 2026. [Online Video]. Available:
 <https://www.mathworks.com/videos/series/drone-simulation-and-control.html>
+
+[2] Y. Pei, S. Biswas, D. S. Fussell, and K. Pingali, "An elementary introduction to Kalman filtering," 2019,
+*arXiv:1710.04055*. Accessed: Dec. 20, 2026. [Online]. Available: <https://arxiv.org/abs/1710.04055>

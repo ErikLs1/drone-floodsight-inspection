@@ -16,6 +16,7 @@ class State:
 
     position: np.ndarray = field(default_factory=lambda: np.zeros(3))  # m, world x, y, z
     velocity: np.ndarray = field(default_factory=lambda: np.zeros(3))  # m/s, world
+    acceleration: np.ndarray = field(default_factory=lambda: np.zeros(3))  # m/s², world
     rotation: np.ndarray = field(default_factory=lambda: np.eye(3))  # body to world, see rotation.py
     spin: np.ndarray = field(default_factory=lambda: np.zeros(3))  # rad/s, around the body's x, y, z
 
@@ -52,6 +53,7 @@ def step(state, motors, mass, dt):
     return State(
         position=state.position + velocity * dt,
         velocity=velocity,
+        acceleration=acceleration,
         rotation=turn(state.rotation, spin, dt),
         spin=spin,
     )

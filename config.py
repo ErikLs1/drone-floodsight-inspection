@@ -37,3 +37,20 @@ ROLL_KD = 0.2
 # Yaw controller gains: angle in, torque out
 YAW_KP = 0.2
 YAW_KD = 0.12
+
+# Sensors: readings per second and typical error
+GPS_RATE = 5  # per second
+GPS_POSITION_NOISE = (0.5, 0.5, 1.0)  # m, height is the weak side of GPS
+GPS_VELOCITY_NOISE = 0.1  # m/s
+BAROMETER_RATE = 50  # per second
+BAROMETER_NOISE = 0.3  # m
+MAGNETOMETER_RATE = 10  # per second
+MAGNETOMETER_NOISE = 0.05  # rad
+GYRO_NOISE = 0.01  # rad/s
+GYRO_BIAS = 0.02  # rad/s, about 1 degree per second
+ACCELEROMETER_NOISE = 0.2  # m/s²
+
+# Estimator: how strongly each sensor pulls the estimate back
+TILT_GAIN = 0.0005  # per accelerometer reading, gentle because the accelerometer is fooled when the drone speeds up
+YAW_GAIN = 0.05  # per magnetometer reading
+ACCELERATION_UNCERTAINTY = 1.0  # m/s², how wrong the calculated acceleration can be

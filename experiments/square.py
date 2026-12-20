@@ -27,9 +27,9 @@ FRAME_TIME = 0.1  # s between two pictures of the animation
 DRAWN_ARM = 1.0  # m, the drone is drawn five times bigger than it is, to see it lean
 
 
-def reached(state, target):
-    """True if the drone is close to the waypoint (0.3 m) and almost standing still (0.5 m/s)."""
-    return np.linalg.norm(target - state.position) < 0.3 and np.linalg.norm(state.velocity) < 0.5
+def reached(state, target, distance=0.3):
+    """True if the drone is close to the waypoint (distance in m) and almost standing still (0.5 m/s)."""
+    return np.linalg.norm(target - state.position) < distance and np.linalg.norm(state.velocity) < 0.5
 
 
 def fly():
