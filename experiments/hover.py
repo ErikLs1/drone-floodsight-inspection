@@ -1,27 +1,36 @@
 import plotly.graph_objects as go
 
-from config import DRONE_MASS, DT, HEIGHT_KD, HEIGHT_KI, HEIGHT_KP, HOVER_THRUST, MAX_THRUST
-from drone.flight.pid import HeightPID
+from config import DRONE_MASS, DT, HOVER_THRUST, THRUST_KD, THRUST_KI, THRUST_KP
+from drone.flight.pid import PID
 from simulation.vertical import step
 
 TARGET = 10.0  # m
 DURATION = 30.0  # s
 EXTRA_LOAD = 0.2  # kg, the controller does not know about it
 
+# name: (kp, ki, kd)
 CONTROLLERS = {
-    "P": (HEIGHT_KP, 0.0, 0.0),
-    "PD": (HEIGHT_KP, 0.0, HEIGHT_KD),
-    "PID": (HEIGHT_KP, HEIGHT_KI, HEIGHT_KD),
+    "P": (THRUST_KP, 0.0, 0.0),
+    "PD": (THRUST_KP, 0.0, THRUST_KD),
+    "PID": (THRUST_KP, THRUST_KI, THRUST_KD),
 }
 
 
 def fly(kp, ki, kd, real_mass):
-    """Fly from the ground to the target. Returns the times and heights."""
-    pid = HeightPID(kp, ki, kd, HOVER_THRUST, MAX_THRUST)
+    """Fly from the ground to the target height.
+
+    Args:
+        kp, ki, kd: Gains of the thrust controller.
+        real_mass: What the drone really weighs, in kg. The controller always expects DRONE_MASS.
+
+    Returns:
+        A list of times (s) and a list of heights (m), one value per time step.
+    """
+    thrust_pid = PID(kp, ki, kd, -HOVER_THRUST, HOVER_THRUST)
     z, v = 0.0, 0.0
     times, heights = [0.0], [z]
     for i in range(round(DURATION / DT)):
-        thrust = pid.update(TARGET, z, v, DT)
+        thrust = HOVER_THRUST + thrust_pid.update(TARGET - z, v, DT)
         z, v = step(z, v, thrust, real_mass, DT)
         times.append((i + 1) * DT)
         heights.append(z)
@@ -29,6 +38,7 @@ def fly(kp, ki, kd, real_mass):
 
 
 def main():
+    """Fly every controller with and without the extra load, print the results and plot them."""
     fig = go.Figure()
     for real_mass in (DRONE_MASS, DRONE_MASS + EXTRA_LOAD):
         for name, gains in CONTROLLERS.items():
