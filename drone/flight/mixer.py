@@ -1,25 +1,27 @@
 """The mixer (motor mixing algorithm, MMA): turns what the drone wants into what each motor must do."""
 
-from config import ARM, MAX_THRUST
-
-MAX_MOTOR_THRUST = MAX_THRUST / 2  # N, two motors share the work
+from config import MAX_THRUST, MOTOR_OFFSET, YAW_PER_THRUST
 
 
-def mix(thrust, torque):
-    """Split the wanted thrust and torque over the left and right motor.
-
-    Both motors share the thrust. The difference between them makes the torque. If a motor reaches its limit,
-    the drone gets less thrust or torque than it asked for.
+def mix(thrust, roll_torque, pitch_torque, yaw_torque):
+    """Split the wanted thrust and torques over the four motors.
 
     Args:
         thrust: Total push along the drone's own "up", in N.
-        torque: Turning force in N·m, positive = roll to the right.
+        roll_torque: Turning force in N·m, positive = lean right.
+        pitch_torque: Turning force in N·m, positive = lean forward.
+        yaw_torque: Turning force in N·m, positive = turn the nose left.
 
     Returns:
-        The thrust of the left and the right motor, in N.
+        The thrust of the front left, front right, back right and back left motor, in N.
     """
-    left = (thrust + torque / ARM) / 2
-    right = (thrust - torque / ARM) / 2
-    left = min(max(left, 0.0), MAX_MOTOR_THRUST)
-    right = min(max(right, 0.0), MAX_MOTOR_THRUST)
-    return left, right
+    roll = roll_torque / MOTOR_OFFSET
+    pitch = pitch_torque / MOTOR_OFFSET
+    yaw = yaw_torque / YAW_PER_THRUST
+    motors = (
+        (thrust + roll - pitch + yaw) / 4,  # front left
+        (thrust - roll - pitch - yaw) / 4,  # front right
+        (thrust - roll + pitch + yaw) / 4,  # back right
+        (thrust + roll + pitch - yaw) / 4,  # back left
+    )
+    return tuple(min(max(motor, 0.0), MAX_THRUST / 4) for motor in motors)

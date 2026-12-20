@@ -5,7 +5,7 @@ GRAVITY = 9.81  # m/s²
 DT = 0.01  # s, length of one simulation step
 
 # The drone, as the controller knows it
-DRONE_MASS = 1.0  # kg, the real mass can differ (see experiments/hover.py)
+DRONE_MASS = 1.0  # kg, the real mass can differ
 HOVER_THRUST = DRONE_MASS * GRAVITY  # N, cancels gravity
 MAX_THRUST = 2 * HOVER_THRUST  # N, the motors' limit
 
@@ -14,16 +14,26 @@ THRUST_KP = 4.0
 THRUST_KI = 1.0
 THRUST_KD = 3.0
 
-# The drone seen from behind
+# The drone's body
 ARM = 0.2  # m, from the centre to each motor
-INERTIA = 0.01  # kg·m², how hard the drone is to turn
-MAX_ROLL = math.radians(30)  # rad
-MAX_TORQUE = MAX_THRUST / 2 * ARM  # N·m, one motor at full power, the other off
+MOTOR_OFFSET = ARM / math.sqrt(2)  # m, how far each motor sits to the side and to the front or back
+INERTIA = 0.01  # kg·m², how hard it is to lean in any direction
+INERTIA_YAW = 0.02  # kg·m², turning the nose is harder than leaning
+YAW_PER_THRUST = 0.02  # N·m per N, how much a spinning propeller twists the drone
 
-# Position controller gains: distance in, roll angle out
+# Limits
+MAX_ROLL = math.radians(30)  # rad, also for pitch
+MAX_TORQUE = MAX_THRUST / 2 * MOTOR_OFFSET  # N·m, two motors on one side at full power, the others off
+MAX_YAW_TORQUE = MAX_THRUST / 2 * YAW_PER_THRUST  # N·m, one diagonal pair at full power, the other off
+
+# Position controller gains: distance in, roll or pitch angle out
 POSITION_KP = 0.1
 POSITION_KD = 0.18
 
-# Roll controller gains: angle in, torque out
+# Roll and pitch controller gains: angle in, torque out
 ROLL_KP = 1.0
 ROLL_KD = 0.2
+
+# Yaw controller gains: angle in, torque out
+YAW_KP = 0.2
+YAW_KD = 0.12
