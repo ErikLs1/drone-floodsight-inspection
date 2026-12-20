@@ -13,3 +13,7 @@ they see into a flood map that helps people decide where to go first.
 
 [2] Y. Pei, S. Biswas, D. S. Fussell, and K. Pingali, "An elementary introduction to Kalman filtering," 2019,
 *arXiv:1710.04055*. Accessed: Dec. 20, 2026. [Online]. Available: <https://arxiv.org/abs/1710.04055>
+
+[3] V. D. Tang, T. J. Stokkermans, and A. Y. Zhang, "Focal length," in *StatPearls*. Treasure Island, FL, USA:
+StatPearls Publishing, 2023. Accessed: Dec. 20, 2026. [Online]. Available:
+<https://www.ncbi.nlm.nih.gov/books/NBK597385/>

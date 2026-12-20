@@ -58,3 +58,9 @@ ACCELERATION_UNCERTAINTY = 1.0  # m/s², how wrong the calculated acceleration c
 # The world
 WORLD_SIZE = 150.0  # m, length of each side
 CELL = 0.05  # m, size of the small squares the world is made of
+
+# The camera
+PHOTO_WIDTH = 480  # pixels
+PHOTO_HEIGHT = 360  # pixels
+FIELD_OF_VIEW = math.radians(70)  # how wide it sees, from the left edge of the photo to the right edge
+
