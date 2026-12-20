@@ -1,11 +1,63 @@
-.venv/
-__pycache__/
-*.pyc
+# --- Secrets: never share these ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa*
+id_ed25519*
+credentials*.json
+secrets.*
+.netrc
+.streamlit/secrets.toml
+
+# --- Personal settings of tools and editors ---
+.claude/
+CLAUDE.local.md
+.idea/
+*.iml
+.vscode/
+*.code-workspace
+*.swp
+*~
+
+# --- Files the computer makes by itself ---
 .DS_Store
+._*
+Thumbs.db
+desktop.ini
+
+# --- Python: can always be made again ---
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+/build/
+/dist/
 .pytest_cache/
 .ruff_cache/
-data/
-artifacts/
+.mypy_cache/
+.ipynb_checkpoints/
+.coverage
+.coverage.*
+htmlcov/
+
+# --- Results, data and trained models: big, and can be made again ---
+/artifacts/
+/data/
 *.pt
 *.pth
-.env
+*.onnx
+*.ckpt
+*.safetensors
+*.npz
+*.rrd
+
+# --- Logs, flight logs and recordings (real ones contain GPS positions) ---
+*.log
+*.ulg
+*.bag
+*.mcap
