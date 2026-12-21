@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>FloodSight</title>
+    <link rel="stylesheet" href="/style.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+        }
+      }
+    </script>
+    <script type="module" src="/main.js"></script>
+  </head>
+  <body>
+    <aside>
+      <h1>FloodSight</h1>
+
+      <section>
+        <h2 id="map-title">Choose the area</h2>
+        <canvas id="map" width="640" height="640"></canvas>
+        <p id="map-hint">Drag on the map to draw a rectangle.</p>
+      </section>
+
+      <section id="setup">
+        <label for="height">Flying height <output id="height-text"></output></label>
+        <input id="height" type="range" step="5" value="40" />
+        <p id="plan" role="status"></p>
+        <button id="fly" class="primary">Fly</button>
+      </section>
+
+      <section id="flight" hidden>
+        <dl>
+          <div><dt>Time</dt><dd id="time"></dd></div>
+          <div><dt>Photos</dt><dd id="photos"></dd></div>
+          <div><dt>Height</dt><dd id="altitude"></dd></div>
+          <div><dt>Speed</dt><dd id="speed"></dd></div>
+        </dl>
+        <button id="stop">Stop the flight</button>
+      </section>
+    </aside>
+
+    <main>
+      <div id="scene"></div>
+      <p id="loading">Loading the neighbourhood… (the 3D view needs the internet)</p>
+      <label id="follow-box"><input id="follow" type="checkbox" checked /> Follow the drone</label>
+      <figure id="last-photo" hidden>
+        <img id="photo" alt="The last photo the drone took" />
+        <figcaption id="photo-text"></figcaption>
+      </figure>
+    </main>
+  </body>
+</html>

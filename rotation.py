@@ -1,7 +1,7 @@
-"""Rotations in 3D, used by both the drone and the simulation.
+"""Rotations in 3D, in PX4's directions.
 
-World axes: x = east, y = north, z = up.
-Body axes (fixed to the drone): x = nose, y = left, z = the drone's own "up".
+World axes: x = north, y = east, z = down.
+Body axes (fixed to the drone): x = nose, y = right, z = the drone's own "down".
 
 A rotation matrix R is a 3x3 table that turns body directions into world directions: world = R @ body.
 """
@@ -15,9 +15,9 @@ def rotation_from_angles(roll, pitch, yaw):
     """Build the rotation matrix of a drone that leans and faces a certain way.
 
     Args:
-        roll: Leaning to the side in rad, positive = right.
-        pitch: Leaning forward or back in rad, positive = forward.
-        yaw: Where the nose points in rad, 0 = east, positive = turning left.
+        roll: Leaning to the side in rad, positive = right side down.
+        pitch: Leaning forward or back in rad, positive = nose up.
+        yaw: Where the nose points in rad, 0 = north, positive = turning right, towards east.
 
     Returns:
         A 3x3 rotation matrix.
@@ -31,29 +31,20 @@ def rotation_from_angles(roll, pitch, yaw):
     return around_z @ around_y @ around_x
 
 
-def angles_from_rotation(rotation):
-    """The other way around: read roll, pitch and yaw (in rad) from a rotation matrix."""
-    roll = math.atan2(rotation[2, 1], rotation[2, 2])
-    pitch = math.asin(min(max(-rotation[2, 0], -1.0), 1.0))  # rounding can push it just past 1
-    yaw = math.atan2(rotation[1, 0], rotation[0, 0])
-    return roll, pitch, yaw
-
-
-def turn(rotation, spin, dt):
-    """Turn a little further, with Rodrigues' formula.
+def rotation_from_quaternion(quaternion):
+    """Build the rotation matrix from a quaternion, the four numbers PX4 uses for a rotation.
 
     Args:
-        rotation: The rotation matrix now.
-        spin: How fast the drone turns around its own x, y and z axis, in rad/s.
-        dt: For how long, in seconds.
+        quaternion: w, x, y and z, from the body to the world.
 
     Returns:
-        The new rotation matrix.
+        A 3x3 rotation matrix.
     """
-    speed = np.linalg.norm(spin)
-    if speed == 0:
-        return rotation
-    angle = speed * dt
-    x, y, z = spin / speed  # the axis it turns around
-    cross = np.array([[0, -z, y], [z, 0, -x], [-y, x, 0]])
-    return rotation @ (np.eye(3) + math.sin(angle) * cross + (1 - math.cos(angle)) * cross @ cross)
+    w, x, y, z = np.asarray(quaternion, dtype=float) / np.linalg.norm(quaternion)
+    return np.array(
+        [
+            [1 - 2 * (y * y + z * z), 2 * (x * y - w * z), 2 * (x * z + w * y)],
+            [2 * (x * y + w * z), 1 - 2 * (x * x + z * z), 2 * (y * z - w * x)],
+            [2 * (x * z - w * y), 2 * (y * z + w * x), 1 - 2 * (x * x + y * y)],
+        ]
+    )

@@ -59,5 +59,5 @@ def test_a_tower_throws_its_shadow_away_from_the_sun():
     surface = np.zeros((2000, 2000), dtype=np.float32)
     surface[980:1020, 980:1020] = 10  # 2 m wide, in the middle of the world
     lit = sunlit(surface)
-    assert lit[1080, 1090] < 0.1  # north-east of it: shadow, because the sun is in the south-west
+    assert lit[1090, 1080] < 0.1  # north-east of it: shadow, because the sun is in the south-west
     assert lit[900, 900] == pytest.approx(1)

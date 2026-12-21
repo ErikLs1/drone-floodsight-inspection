@@ -6,6 +6,7 @@ from config import FIELD_OF_VIEW, PHOTO_HEIGHT, PHOTO_WIDTH
 
 FOCAL_LENGTH = PHOTO_WIDTH / 2 / math.tan(FIELD_OF_VIEW / 2)  # pixels
 
+
 def pixel_rays(column, row, rotation):
     """Which way each pixel looks, for a camera that looks straight down under the drone.
 
@@ -15,13 +16,13 @@ def pixel_rays(column, row, rotation):
         rotation: Rotation of the drone, body to world.
 
     Returns:
-        How far the line of sight goes east, north and up for every metre down.
+        How far the line of sight goes north, east and down for every metre down.
     """
     right = (column - (PHOTO_WIDTH - 1) / 2) / FOCAL_LENGTH
     back = (row - (PHOTO_HEIGHT - 1) / 2) / FOCAL_LENGTH
-    body = np.stack([-back, -right, -np.ones_like(right)], axis=-1)
+    body = np.stack([-back, right, np.ones_like(right)], axis=-1)
     world = body @ rotation.T
-    return world / -world[..., 2:]
+    return world / world[..., 2:]
 
 
 def pixel_to_ground(column, row, position, rotation, height=0.0):
@@ -36,4 +37,4 @@ def pixel_to_ground(column, row, position, rotation, height=0.0):
     Returns:
         The x, y and z of that place, in m.
     """
-    return position + pixel_rays(column, row, rotation) * (position[2] - height)
+    return position + pixel_rays(column, row, rotation) * (-height - position[2])

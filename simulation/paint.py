@@ -4,7 +4,7 @@ import numpy as np
 
 from config import CELL, WORLD_SIZE
 
-SUN = np.array([-0.55, -0.45, 0.70])  # direction to the sun: in the south-west, fairly high
+SUN = np.array([-0.45, -0.55, -0.70])  # direction to the sun: in the south-west, fairly high (z = down)
 SHADOW_CELL = 0.2  # m, shadows are worked out on a coarser grid, which is much faster
 HIGHEST = 12.0  # m, nothing in the world is higher
 MUD = (122, 108, 78)
@@ -58,8 +58,8 @@ def paint_water(rng, color, ground, water):
 def light(surface):
     """How bright the sun makes every cell. Flat ground in the sun is 1."""
     north, east = np.gradient(surface, CELL)
-    facing = (SUN[2] - SUN[0] * east - SUN[1] * north) / np.sqrt(1 + east**2 + north**2)
-    return 0.5 + 0.5 * sunlit(surface) * np.clip(facing / SUN[2], 0, 1.5)
+    facing = (-SUN[2] - SUN[0] * north - SUN[1] * east) / np.sqrt(1 + east**2 + north**2)
+    return 0.5 + 0.5 * sunlit(surface) * np.clip(facing / -SUN[2], 0, 1.5)
 
 
 def sunlit(surface):
@@ -70,10 +70,10 @@ def sunlit(surface):
     flat = np.hypot(SUN[0], SUN[1])
     rows, columns = np.mgrid[0:size, 0:size]
     lit = np.ones_like(heights)
-    for distance in np.arange(SHADOW_CELL, HIGHEST * flat / SUN[2], SHADOW_CELL):  # walk towards the sun
-        row = np.clip(rows + round(distance * SUN[1] / flat / SHADOW_CELL), 0, size - 1)
-        column = np.clip(columns + round(distance * SUN[0] / flat / SHADOW_CELL), 0, size - 1)
-        lit[heights[row, column] > heights + distance * SUN[2] / flat + 0.1] = 0
+    for distance in np.arange(SHADOW_CELL, HIGHEST * flat / -SUN[2], SHADOW_CELL):  # walk towards the sun
+        row = np.clip(rows + round(distance * SUN[0] / flat / SHADOW_CELL), 0, size - 1)
+        column = np.clip(columns + round(distance * SUN[1] / flat / SHADOW_CELL), 0, size - 1)
+        lit[heights[row, column] > heights + distance * -SUN[2] / flat + 0.1] = 0
     for axis in (0, 1):  # average with the neighbours, for a soft edge
         lit = (np.roll(lit, 1, axis) + 2 * lit + np.roll(lit, -1, axis)) / 4
     return stretch(lit, SHADOW_CELL)

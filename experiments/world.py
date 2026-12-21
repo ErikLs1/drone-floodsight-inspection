@@ -17,12 +17,13 @@ WALL = (206, 198, 182)
 
 
 def draw_scene(world):
-    """Turn the world into a 3D surface with the right colors."""
+    """Turn the world into a 3D surface with the right colors. Plotly wants up as positive z, so the axes are east,
+    north and height here."""
     heights = world.surface[::SCENE_STEP, ::SCENE_STEP]
     colors = world.color[::SCENE_STEP, ::SCENE_STEP].reshape(-1, 3)
     house = np.isin(world.kind[::SCENE_STEP, ::SCENE_STEP], (Kind.HOUSE, Kind.FLOODED_HOUSE)).ravel()
     along = np.arange(heights.shape[0]) * CELL * SCENE_STEP
-    x, y = np.meshgrid(along, along)
+    east, north = np.meshgrid(along, along)
 
     # Every square between four points becomes two triangles.
     points = np.arange(heights.size).reshape(heights.shape)
@@ -32,8 +33,8 @@ def draw_scene(world):
     triangle_colors[house[triangles].any(axis=1) & ~house[triangles].all(axis=1)] = WALL
     i, j, k = triangles.T
     return go.Mesh3d(
-        x=x.ravel(),
-        y=y.ravel(),
+        x=east.ravel(),
+        y=north.ravel(),
         z=heights.ravel(),
         i=i,
         j=j,
@@ -57,8 +58,10 @@ def main():
     size = CELL * MAP_STEP
     fig.add_trace(go.Image(z=world.color[::MAP_STEP, ::MAP_STEP], dx=size, dy=size, hoverinfo="x+y"), row=1, col=1)
     fig.add_trace(draw_scene(world), row=1, col=2)
-    fig.update_xaxes(title="x, east (m)", range=[0, WORLD_SIZE], row=1, col=1)
-    fig.update_yaxes(title="y, north (m)", range=[0, WORLD_SIZE], row=1, col=1)  # go.Image would put y = 0 at the top
+    fig.update_xaxes(title="y, east (m)", range=[0, WORLD_SIZE], row=1, col=1)
+    fig.update_yaxes(
+        title="x, north (m)", range=[0, WORLD_SIZE], row=1, col=1
+    )  # go.Image would put north at the bottom
     hidden = {"visible": False}
     fig.update_scenes(
         aspectmode="data", xaxis=hidden, yaxis=hidden, zaxis=hidden, camera_eye={"x": -0.9, "y": -0.9, "z": 0.6}

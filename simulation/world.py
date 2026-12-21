@@ -1,7 +1,8 @@
 """The flooded neighbourhood the drone flies over: made up, but always the same for the same seed.
 
 The world is a grid of small square cells, seen from above. grid[row, column] is the cell at
-y = row * CELL (north) and x = column * CELL (east), so row 0 is the south edge.
+x = row * CELL (north) and y = column * CELL (east), so row 0 is the south edge.
+The maps hold heights, positive = up: something at height h is at z = -h.
 """
 
 import math
@@ -42,11 +43,11 @@ class Kind(IntEnum):
 class House:
     """One house. Flooded means there is water at its walls."""
 
-    x: float  # m, centre
-    y: float  # m, centre
+    x: float  # m, centre, north
+    y: float  # m, centre, east
     width: float  # m, along the street
     depth: float  # m, away from the street
-    angle: float  # rad, direction of the street, 0 = east
+    angle: float  # rad, direction of the street, 0 = north, positive = towards east
     flooded: bool
 
 
@@ -74,10 +75,10 @@ class Road:
         return self.position + 2.5 * np.sin(along / 17 + self.bend)
 
     def point(self, along):
-        """The x, y and direction (rad) of the road after following it for a distance (m)."""
+        """The x, y and direction (rad, 0 = north) of the road after following it for a distance (m)."""
         side = self.middle(along)
         turn = math.atan(2.5 / 17 * math.cos(along / 17 + self.bend))
-        return (side, along, math.pi / 2 - turn) if self.north else (along, side, turn)
+        return (along, side, turn) if self.north else (side, along, math.pi / 2 - turn)
 
 
 def build_world(seed):
@@ -110,9 +111,9 @@ def build_world(seed):
 def make_ground(rng):
     """The height of the bare earth: low at the river in the south, rising to the north, with gentle hills."""
     along = np.arange(round(WORLD_SIZE / CELL), dtype=np.float32) * CELL
-    x, y = np.meshgrid(along, along)
-    river = 12 + 5 * np.sin(x / 18 + rng.uniform(0, 6))  # the middle of the river
-    distance = np.abs(y - river)
+    y, x = np.meshgrid(along, along)
+    river = 12 + 5 * np.sin(y / 18 + rng.uniform(0, 6))  # the middle of the river
+    distance = np.abs(x - river)
     ground = np.where(distance < 6, -3 + distance / 4, -1.5 + (distance - 6) * 0.05)
     return ground + 0.3 * noise(rng, 15) + 0.1 * noise(rng, 5) + 0.02 * noise(rng, 1)
 
@@ -123,25 +124,25 @@ def cells_around(x, y, reach, angle):
     Args:
         x, y: The point, in m.
         reach: How far to look in each direction, in m.
-        angle: Which way "along" points, in rad, 0 = east.
+        angle: Which way "along" points, in rad, 0 = north, positive = towards east.
 
     Returns:
         The index of the cells, and for each cell how far it is along that direction and to the left of it, in m.
     """
-    rows = slice(max(0, round((y - reach) / CELL)), round((y + reach) / CELL))
-    columns = slice(max(0, round((x - reach) / CELL)), round((x + reach) / CELL))
+    rows = slice(max(0, round((x - reach) / CELL)), round((x + reach) / CELL))
+    columns = slice(max(0, round((y - reach) / CELL)), round((y + reach) / CELL))
     numbers = np.arange(round(WORLD_SIZE / CELL))
-    east, north = np.meshgrid(numbers[columns] * CELL - x, numbers[rows] * CELL - y)
-    along = east * math.cos(angle) + north * math.sin(angle)
-    left = north * math.cos(angle) - east * math.sin(angle)
+    east, north = np.meshgrid(numbers[columns] * CELL - y, numbers[rows] * CELL - x)
+    along = north * math.cos(angle) + east * math.sin(angle)
+    left = north * math.sin(angle) - east * math.cos(angle)
     return (rows, columns), along, left
 
 
 def add_roads(world, roads):
     """Draw the roads with a sidewalk on both sides and a dashed line in the middle."""
     along = np.arange(round(WORLD_SIZE / CELL), dtype=np.float32) * CELL
-    x, y = np.meshgrid(along, along)
-    from_middle = [np.abs(x - road.middle(y)) if road.north else np.abs(y - road.middle(x)) for road in roads]
+    y, x = np.meshgrid(along, along)
+    from_middle = [np.abs(y - road.middle(x)) if road.north else np.abs(x - road.middle(y)) for road in roads]
 
     nearest = np.min(from_middle, axis=0)
     world.kind[nearest < 3.8] = Kind.ROAD
@@ -149,7 +150,7 @@ def add_roads(world, roads):
     world.color[nearest < 2.7] = ASPHALT
     for road, distance in zip(roads, from_middle, strict=True):
         crossing = np.sort(from_middle, axis=0)[1] < 5
-        dashes = (y if road.north else x) % 4 < 2
+        dashes = (x if road.north else y) % 4 < 2
         world.color[(distance < 0.08) & dashes & ~crossing] = (205, 203, 196)
 
 
@@ -161,7 +162,7 @@ def add_houses(world, roads, rng):
                 x, y, angle = road.point(along + rng.uniform(-1.5, 1.5))
                 width, depth = rng.uniform(8, 12), rng.uniform(7, 9)
                 away = side * rng.uniform(10, 12)
-                x, y = x - away * math.sin(angle), y + away * math.cos(angle)
+                x, y = x + away * math.sin(angle), y - away * math.cos(angle)
                 add_house(world, rng, x, y, width, depth, angle, away)
 
 
@@ -201,7 +202,7 @@ def add_cars(world, roads, rng):
         if cars == CARS:
             break
         x, y, angle = roads[rng.integers(len(roads))].point(rng.uniform(4, WORLD_SIZE - 4))
-        x, y = x + 1.6 * math.sin(angle), y - 1.6 * math.cos(angle)  # drive on the right
+        x, y = x - 1.6 * math.sin(angle), y + 1.6 * math.cos(angle)  # drive on the right
         cells, along, left = cells_around(x, y, 3, angle)
         car = (np.abs(along) / 2.15) ** 6 + (np.abs(left) / 0.9) ** 6 < 1  # a rectangle with round corners
         if world.ground[cells][car].min() < -0.4 or (world.kind[cells][car] != Kind.ROAD).any():
@@ -222,7 +223,7 @@ def add_trees(world, rng):
     for _ in range(TRIES):
         if trees == TREES:
             break
-        x, y = rng.uniform(3, WORLD_SIZE - 3, 2)
+        y, x = rng.uniform(3, WORLD_SIZE - 3, 2)
         radius = rng.uniform(1.2, 3.2)
         cells, along, left = cells_around(x, y, 1.4 * radius, rng.uniform(0, 6))
         direction = np.arctan2(left, along)
